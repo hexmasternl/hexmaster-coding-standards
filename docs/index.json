@@ -171,7 +171,7 @@
     {
       "id": "unit-testing-with-xunit-moq-bogus",
       "title": "Recommendation: Unit Testing with xUnit, Moq, and Bogus",
-      "description": "Fixes the unit-testing stack at xUnit with Moq for collaborators and Bogus for test data behind factory or builder methods, sets a floor of 80 percent coverage for Core and Server, and asks that any further test library be justified by an ADR.",
+      "description": "Fixes the unit-testing stack at xUnit v3 on Microsoft.Testing.Platform, with Moq for collaborators and Bogus for test data behind factory or builder methods, gives the test project setup and v2 migration steps, sets a floor of 80 percent coverage for Core and Server, and asks that any further test library be justified by an ADR.",
       "category": "Design",
       "status": "accepted",
       "tags": ["testing", "xunit", "moq", "bogus"],

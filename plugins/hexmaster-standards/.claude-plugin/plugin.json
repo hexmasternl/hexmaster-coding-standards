@@ -3,7 +3,7 @@
   "name": "hexmaster-standards",
   "displayName": "HexMaster Coding Standards",
   "version": "1.0.0",
-  "description": "Connects the workspace to the HexMaster coding standards MCP server, adds /hexmaster-standards:init to bootstrap standards-derived skills, and ships a C# 14 expert and a standards reviewer agent that consult the server before deciding anything architectural.",
+  "description": "Connects the workspace to the HexMaster coding standards MCP server, adds /hexmaster-standards:init to bootstrap standards-derived skills, and ships a C# 15 expert and a standards reviewer agent that consult the server before deciding anything architectural.",
   "author": {
     "name": "HexMaster",
     "url": "https://github.com/hexmasternl"

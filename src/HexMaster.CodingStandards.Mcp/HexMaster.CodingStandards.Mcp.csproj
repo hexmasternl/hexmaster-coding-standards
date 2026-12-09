@@ -19,7 +19,7 @@
 
     <!-- Chiselled, matching what the Dockerfile used: no shell, no package manager, and a
          non-root user - a small attack surface for a publicly reachable endpoint. -->
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled</ContainerBaseImage>
     <ContainerUser>app</ContainerUser>
   </PropertyGroup>
 
@@ -33,7 +33,7 @@
     <!-- The image tag is the semantic version GitVersion derives from the git history, so a
          tag is traceable to a commit without carrying a SHA. Needs the full history: a
          shallow clone makes GitVersion guess or fail. -->
-    <PackageReference Include="GitVersion.MsBuild" Version="6.8.2" PrivateAssets="all" />
+    <PackageReference Include="GitVersion.MsBuild" Version="7.0.1" PrivateAssets="all" />
   </ItemGroup>
 
   <!-- GitVersion publishes its properties from a task, so they do not exist yet while the
@@ -41,18 +41,15 @@
        target, once GetVersion has run and before the container configuration is computed.
        SemVer rather than FullSemVer: build metadata is separated by '+', which a container
        tag may not contain. -->
-  <Target Name="SetContainerImageTagFromGitVersion"
-          BeforeTargets="ComputeContainerConfig"
-          DependsOnTargets="GetVersion">
+  <Target Name="SetContainerImageTagFromGitVersion" BeforeTargets="ComputeContainerConfig" DependsOnTargets="GetVersion">
     <PropertyGroup>
       <ContainerImageTag>$(GitVersion_SemVer)</ContainerImageTag>
     </PropertyGroup>
-    <Message Importance="high"
-             Text="Container image: $(ContainerRegistry)/$(ContainerRepository):$(ContainerImageTag)" />
+    <Message Importance="high" Text="Container image: $(ContainerRegistry)/$(ContainerRepository):$(ContainerImageTag)" />
   </Target>
 
   <ItemGroup>
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="1.2.0" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
   </ItemGroup>
 
   <ItemGroup>

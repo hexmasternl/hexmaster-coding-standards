@@ -1,6 +1,6 @@
 ---
 name: hexmaster-unit-testing-stack
-description: Use when writing or changing unit tests, creating a test project, adding a test or assertion library package, constructing test data or fakes, or reviewing test coverage. Fixes the stack at xUnit plus Moq for collaborators and Bogus for data behind factories, and sets an 80 percent coverage floor.
+description: Use when writing or changing unit tests, creating a test project, adding a test or assertion library package, constructing test data or fakes, or reviewing test coverage. Fixes the stack at xUnit v3 on Microsoft.Testing.Platform plus Moq for collaborators and Bogus for data behind factories, and sets an 80 percent coverage floor.
 license: MIT
 metadata:
   author: HexMaster
@@ -9,28 +9,37 @@ metadata:
   sourceDocumentId: unit-testing-with-xunit-moq-bogus
 ---
 
-# Unit testing: xUnit, Moq, Bogus
+# Unit testing: xUnit v3, Moq, Bogus
 
 HexMaster's unit-testing recommendation (status: **accepted**) fixes the test stack so it stays
 minimal and identical across modules.
 
 ## The stack
 
-- **xUnit** for every unit test project. Not NUnit, not MSTest.
+- **xUnit v3** (`xunit.v3`) for every unit test project, running on Microsoft.Testing.Platform.
+  Not NUnit, not MSTest, and not xUnit v2 (`xunit`).
 - **Moq** for mocking interfaces and collaborators — reach for it when *interaction* behaviour
   is what the test is about.
 - **Bogus** for realistic fake test data.
-- **coverlet.collector** (or equivalent) to collect coverage in CI.
+- **Microsoft.Testing.Extensions.CodeCoverage** (or `coverlet.MTP`) to collect coverage in CI.
+  `coverlet.collector` is a VSTest data collector and does not work here.
 
-A test project references `Microsoft.NET.Test.Sdk`, `xunit`, and
-`xunit.runner.visualstudio` (`PrivateAssets=all`), plus `coverlet.collector`
-(`PrivateAssets=all`); Moq and Bogus go in only where tests actually need them.
+A test project sets `<OutputType>Exe</OutputType>` and references `xunit.v3`,
+`Microsoft.Testing.Extensions.CodeCoverage`, and `xunit.runner.visualstudio` only for IDEs that
+still discover tests through VSTest. It does **not** reference `Microsoft.NET.Test.Sdk`, `xunit`
+or `coverlet.collector`. Moq and Bogus go in only where tests actually need them. The repository
+root's `global.json` carries `"test": { "runner": "Microsoft.Testing.Platform" }`; without it
+`dotnet test` runs in VSTest mode, which v3 does not support.
 
-> Note on this repository: it runs **xUnit v3 on Microsoft.Testing.Platform** (`xunit.v3`,
-> `OutputType=Exe`, and the `"test": { "runner": "Microsoft.Testing.Platform" }` block in
-> `global.json`) rather than the VSTest-bridge package set the standard's example shows, and it
-> asserts with **Shouldly**. Follow the existing project's conventions when adding tests to it;
-> apply the package list above when creating a *new* test project.
+Run and filter with Microsoft.Testing.Platform options, not VSTest's `--filter` syntax:
+
+```powershell
+dotnet test -- --coverage --coverage-output-format cobertura
+dotnet test -- --filter-method "*<TestMethodName>"
+```
+
+> Note on this repository: its tests also assert with **Shouldly**. Follow the existing
+> projects' conventions when adding tests to them.
 
 ## Rules
 
