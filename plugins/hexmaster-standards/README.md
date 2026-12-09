@@ -48,7 +48,7 @@ without writing.
 
 ### Agents
 
-- **`csharp-expert`** — modern C# 14 on `net10.0`, eager about neat and efficient code and about
+- **`csharp-expert`** — modern C# 15 on `net11.0`, eager about neat and efficient code and about
   tests shipping with the change. Consults the standards before architectural, structural or
   procedural decisions, and gates every new `PackageReference` on whether a standard sanctions it
   — reporting a rejected package instead of adding it quietly.

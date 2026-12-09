@@ -19,7 +19,7 @@
 
     <!-- Chiselled, matching what the Dockerfile used: no shell, no package manager, and a
          non-root user - a small attack surface for a publicly reachable endpoint. -->
-    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:10.0-noble-chiseled</ContainerBaseImage>
+    <ContainerBaseImage>mcr.microsoft.com/dotnet/aspnet:11.0-resolute-chiseled</ContainerBaseImage>
     <ContainerUser>app</ContainerUser>
   </PropertyGroup>
 

@@ -14,7 +14,7 @@ The repository is public: `https://github.com/hexmasternl/hexmaster-coding-stand
 HexMaster Coding Standards.slnx                # solution, repository root
 global.json                                    # pinned SDK + MTP test-runner opt-in
 Directory.Build.props                          # TFM, nullable, warnings-as-errors for all projects
-GitVersion.yml                                 # version source for the container image tag
+GitVersion.yml                                 # version source for the container image tag (v7 config format)
 
 src/HexMaster.CodingStandards.Mcp/             # ASP.NET Core host
   Program.cs                                   #   composition: MCP HTTP transport, DI, health
@@ -63,7 +63,8 @@ Run from the repository root.
 dotnet restore
 dotnet build                                          # warnings are errors in CI
 dotnet test                                           # xUnit v3, no network required
-dotnet test --filter "FullyQualifiedName~<TestName>"  # a single test
+dotnet test -- --filter-method "*<TestMethodName>"     # a single test (xUnit v3 filter, not VSTest --filter)
+dotnet test -- --coverage --coverage-output-format cobertura   # with coverage
 dotnet run --project src/HexMaster.CodingStandards.Mcp
 
 dotnet run --project tools/HexMaster.CodingStandards.CatalogValidator -- .   # validate docs/index.json
@@ -74,7 +75,7 @@ az bicep build-params --file infra/params/prod.bicepparam
 ```
 
 `dotnet test` needs the `"test": { "runner": "Microsoft.Testing.Platform" }` block in
-`global.json`. xUnit v3 runs on Microsoft.Testing.Platform, and the .NET 10 SDK refuses the
+`global.json`. xUnit v3 runs on Microsoft.Testing.Platform, and the .NET 10+ SDK refuses the
 retired VSTest bridge — without that opt-in, `dotnet test` fails before running anything.
 
 The server is reachable on its Kestrel port locally (see `Properties/launchSettings.json`); in the container it listens on **8080** via `ASPNETCORE_HTTP_PORTS`.
@@ -96,7 +97,7 @@ The server is reachable on its Kestrel port locally (see `Properties/launchSetti
 - **Introducing a domain takes two deployments, which is what `bindCustomDomainCertificate` is for.** Azure wants the hostname added to the app *before* a certificate is issued for it, and one ARM deployment cannot do both to the same resource: `false` binds the hostname with `bindingType: Disabled` (HTTP only, which is what makes Azure validate ownership), `true` issues the certificate and switches the binding to SNI. Prod runs with the default `true`; `false` is only for the deployment that first introduces a domain. Two DNS records have to resolve before either phase and must keep resolving afterwards, because renewal re-validates them: `CNAME standards-mcp` → the app’s default FQDN, and `TXT asuid.standards-mcp` → the `customDomainVerificationId` output. Both values are in the CD step summary. Note the CNAME must point *directly* at the app FQDN — an intermediate CNAME (Cloudflare, Traffic Manager) blocks issuance.
 - **Search is a deliberate in-memory scan over metadata only** — title, description, and tags, ranking title matches above tag matches above description matches. It does not read bodies, and cannot: bodies are fetched per document and are not resident, so matching them would mean pulling the whole corpus on the first search. At tens of documents an index would be infrastructure serving a problem this project does not have. It sits behind an interface if that changes.
 - **The listing payload is five fields on purpose** — `id`, `title`, `category`, `description`, `tags` — and deliberately omits `status`, so a client cannot currently tell an `accepted` standard from a `superseded` or `deprecated` one. `DocumentSummary` still carries it, so adding it back is a one-line change to `DocumentListEntry`. Open question, not an oversight.
-- **The image is built by the SDK, not a Dockerfile.** `dotnet publish -t:PublishContainer` on the `Mcp` project builds and pushes it; the properties live in the csproj (`ContainerRegistry` `nvv54gsk4pteu.azurecr.io`, `ContainerRepository` `servers/mcp/coding-standard`, the chiselled `aspnet:10.0-noble-chiseled` base, user `app`, port 8080). There is no Dockerfile any more, and no docker daemon in the pipeline — the SDK pushes with whatever credentials are in `~/.docker/config.json`, which is why CD still runs `docker/login-action`. It publishes framework-dependent `linux-x64`: the base image supplies the runtime, and cold-start time matters under scale-to-zero.
+- **The image is built by the SDK, not a Dockerfile.** `dotnet publish -t:PublishContainer` on the `Mcp` project builds and pushes it; the properties live in the csproj (`ContainerRegistry` `nvv54gsk4pteu.azurecr.io`, `ContainerRepository` `servers/mcp/coding-standard`, the chiselled `aspnet:11.0-resolute-chiseled` base, user `app`, port 8080). .NET 11 images are Ubuntu 26.04 "resolute"; there is no `11.0-noble` tag. There is no Dockerfile any more, and no docker daemon in the pipeline — the SDK pushes with whatever credentials are in `~/.docker/config.json`, which is why CD still runs `docker/login-action`. It publishes framework-dependent `linux-x64`: the base image supplies the runtime, and cold-start time matters under scale-to-zero.
 - **The tag is a GitVersion semantic version, and the csproj is the only place it is computed.** `GitVersion.MsBuild` derives it from the git history, so the value only exists once GitVersion’s `GetVersion` target has run — which is why `ContainerImageTag` is assigned in the `SetContainerImageTagFromGitVersion` target rather than a `PropertyGroup`. It uses `SemVer`, not `FullSemVer`, because build metadata is separated by `+` and a container tag may not contain one. Two consequences: every checkout that builds this project needs `fetch-depth: 0`, and CD asks the project for the reference (`dotnet msbuild -getProperty:...`) instead of assembling it, so the image it pins the app to cannot drift from the image it pushed.
 - **CD is one push and one deployment.** The registry is *not* part of this repository’s infrastructure — it already exists — so a release is: publish and push the version-tagged image, then deploy Bicep once pinned to that image. There is no bootstrap dance any more, because there is nothing to bootstrap. Pushes touching only `docs/**` do **not** trigger CD.
 - **The deployment is subscription scoped and creates its own resource group.** `main.bicep` declares the group and gives every module `scope: group` (named `group`, not `resourceGroup`, which would shadow the function). So a release needs nothing prepared in the subscription, and `location` defaults to `deployment().location` rather than `resourceGroup().location`. CD deploys with `scope: subscription` and passes `region`, which is only where the deployment record lives — the resources take their location from the parameter file.
