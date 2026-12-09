@@ -32,6 +32,20 @@ what that produces.
 
 ### Claude Code
 
+**The short way: install the plugin.** This repository publishes a Claude Code plugin that does
+all three steps for you — it configures the server, adds a command that generates the skills, and
+installs two standards-aware agents:
+
+```powershell
+claude plugin marketplace add hexmasternl/hexmaster-coding-standards
+claude plugin install hexmaster-standards@hexmaster
+```
+
+Then, once per repository, run `/hexmaster-standards:init` in a session. See
+[`plugins/hexmaster-standards`](plugins/hexmaster-standards/README.md) for what it adds. The rest
+of this section is the manual equivalent, and is what to follow if you would rather not install a
+plugin — or are wiring the server into a client that has no plugin support.
+
 **1. Add the server.** From the repository you want it in:
 
 ```powershell

@@ -20,9 +20,18 @@
       "title": "ADR 0001: Adopt .NET 10 as Target Framework",
       "description": "Fixes net10.0 as the baseline target framework for every project in and governed by this repository, on the grounds that it is the current LTS release with three years of support, and defers reassessment to a superseding ADR when .NET 12 LTS lands.",
       "category": "ADR",
-      "status": "accepted",
+      "status": "superseded",
       "tags": ["dotnet", "runtime", "lts", "csharp"],
       "path": "docs/ADR/0001-adopt-dotnet-10.md"
+    },
+    {
+      "id": "adopt-dotnet-11",
+      "title": "ADR 0011: Adopt .NET 11 as Target Framework",
+      "description": "Supersedes the .NET 10 baseline with net11.0 and C# 15 for every governed project, because .NET 11 STS is supported until November 2028 just like .NET 10 LTS, and commits to tracking each new .NET release yearly instead of waiting for the next LTS.",
+      "category": "ADR",
+      "status": "accepted",
+      "tags": ["dotnet", "runtime", "sts", "csharp"],
+      "path": "docs/ADR/0011-adopt-dotnet-11.md"
     },
     {
       "id": "adopt-opentelemetry-for-observability",

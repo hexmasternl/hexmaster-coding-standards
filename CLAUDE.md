@@ -18,6 +18,7 @@ GitVersion.yml                                 # version source for the containe
 
 src/HexMaster.CodingStandards.Mcp/             # ASP.NET Core host
   Program.cs                                   #   composition: MCP HTTP transport, DI, health
+  LandingPage.cs                               #   the HTML page a browser gets at /
   Tools/                                       #   MCP tool classes (one class per tool)
 
 src/HexMaster.CodingStandards.Docs/            # the only component that touches documents
@@ -41,6 +42,10 @@ infra/                                         # Bicep, subscription scoped (cre
   params/prod.bicepparam                       #   prod, swedencentral
 
 .github/workflows/                             # ci.yml (PRs + main), cd.yml (main + manual)
+
+.claude-plugin/marketplace.json                # this repository doubles as a plugin marketplace
+plugins/hexmaster-standards/                   # the Claude Code plugin: .mcp.json, /init command,
+                                               #   csharp-expert and standards-reviewer agents
 ```
 
 ### The two projects
@@ -86,6 +91,7 @@ The server is reachable on its Kestrel port locally (see `Properties/launchSetti
 - **Catalog `path` values are untrusted and validated before they become a URL.** `ContentPath` rejects `..` segments, backslashes, absolute paths, anything carrying a scheme or host, and anything outside `docs/` under the three category folders, then percent-encodes each segment. This is the successor to the archive extractor's prefix confinement — the archive is gone, but the untrusted input is not. Do not loosen it.
 - **Stateless MCP mode is load-bearing.** The container app runs `minReplicas: 0` with HTTP scaling, so consecutive requests from one client can land on different replicas. No per-session state, no sampling, no elicitation.
 - **No in-process HTTPS redirection.** Container Apps ingress terminates TLS and forwards plain HTTP; `UseHttpsRedirection()` would cause a redirect loop. HTTPS is enforced at the edge (`allowInsecure: false`).
+- **The landing page is middleware, not a route.** `MapMcp()` maps `GET /` as the streamable HTTP transport's event stream, so a second endpoint on that pattern would be an ambiguous match at request time. `LandingPage.UseLandingPage()` runs ahead of routing and answers only a `GET /` whose `Accept` does *not* list `text/event-stream` — which the protocol obliges an MCP client to send and a browser never does. Everything else falls straight through, `POST /` included. The page is a `$$"""` constant with no external references, so there is no static file middleware, no asset in the image, and nothing to read on a cold start.
 - **The custom domain is `standards-mcp.hexmaster.nl`, secured by a free managed certificate.** The certificate is a `managedCertificates` child of the *environment* (that is where Container Apps keeps certificates) and the app references it by id, `bindingType: SniEnabled`. Both are conditional on `customDomainName`, so an empty value deploys neither.
 - **Introducing a domain takes two deployments, which is what `bindCustomDomainCertificate` is for.** Azure wants the hostname added to the app *before* a certificate is issued for it, and one ARM deployment cannot do both to the same resource: `false` binds the hostname with `bindingType: Disabled` (HTTP only, which is what makes Azure validate ownership), `true` issues the certificate and switches the binding to SNI. Prod runs with the default `true`; `false` is only for the deployment that first introduces a domain. Two DNS records have to resolve before either phase and must keep resolving afterwards, because renewal re-validates them: `CNAME standards-mcp` → the app’s default FQDN, and `TXT asuid.standards-mcp` → the `customDomainVerificationId` output. Both values are in the CD step summary. Note the CNAME must point *directly* at the app FQDN — an intermediate CNAME (Cloudflare, Traffic Manager) blocks issuance.
 - **Search is a deliberate in-memory scan over metadata only** — title, description, and tags, ranking title matches above tag matches above description matches. It does not read bodies, and cannot: bodies are fetched per document and are not resident, so matching them would mean pulling the whole corpus on the first search. At tens of documents an index would be infrastructure serving a problem this project does not have. It sits behind an interface if that changes.

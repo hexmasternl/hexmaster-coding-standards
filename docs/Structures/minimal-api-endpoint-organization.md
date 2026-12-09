@@ -159,7 +159,7 @@ var group = app.MapGroup("/orders")
 - Mock handlers (see recommendation: Unit Testing with xUnit, Moq, Bogus) to test endpoint logic in isolation.
 
 ## References
-- ADR 0001: Adopt .NET 10
+- ADR 0011: Adopt .NET 11
 - ADR 0004: CQRS Recommendation for ASP.NET API
 - ADR 0005: Minimal APIs Over Controller-Based APIs
 - Recommendation: Unit Testing with xUnit, Moq, Bogus

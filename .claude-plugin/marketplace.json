@@ -1,0 +1,24 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "hexmaster",
+  "description": "Claude Code plugins published by HexMaster.",
+  "version": "1.0.0",
+  "owner": {
+    "name": "HexMaster",
+    "url": "https://github.com/hexmasternl"
+  },
+  "plugins": [
+    {
+      "name": "hexmaster-standards",
+      "source": "./plugins/hexmaster-standards",
+      "description": "The HexMaster coding standards MCP server, a bootstrap slash command, and standards-aware C# agents.",
+      "version": "1.0.0",
+      "author": {
+        "name": "HexMaster"
+      },
+      "license": "MIT",
+      "keywords": ["coding-standards", "csharp", "dotnet", "architecture", "mcp"],
+      "category": "code-quality"
+    }
+  ]
+}

@@ -84,3 +84,4 @@ with no document logic of its own.
 - The container listens on port **8080** (`ASPNETCORE_HTTP_PORTS`, set as a `ContainerEnvironmentVariable` in the csproj).
   Locally it uses the ports in `Properties/launchSettings.json`.
 - `/health` is unauthenticated, because the Container Apps probes call it.
+- Opening the server's address in a browser gets a plain HTML page saying what it is, with a link to the repository. It is served by middleware ahead of routing rather than a mapped route, because `MapMcp()` already owns `GET /`; the two are told apart by `Accept`. See `LandingPage.cs`.

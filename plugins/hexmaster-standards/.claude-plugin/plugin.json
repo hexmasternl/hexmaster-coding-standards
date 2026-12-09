@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "hexmaster-standards",
+  "displayName": "HexMaster Coding Standards",
+  "version": "1.0.0",
+  "description": "Connects the workspace to the HexMaster coding standards MCP server, adds /hexmaster-standards:init to bootstrap standards-derived skills, and ships a C# 14 expert and a standards reviewer agent that consult the server before deciding anything architectural.",
+  "author": {
+    "name": "HexMaster",
+    "url": "https://github.com/hexmasternl"
+  },
+  "homepage": "https://standards-mcp.hexmaster.nl",
+  "repository": "https://github.com/hexmasternl/hexmaster-coding-standards",
+  "license": "MIT",
+  "keywords": [
+    "coding-standards",
+    "csharp",
+    "dotnet",
+    "architecture",
+    "adr",
+    "mcp"
+  ]
+}
